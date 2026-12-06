@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Excel content add-in: shows an HTML page on the sheet and links it to cells.
+     The base URL below is for local testing. For deployment run:
+       node scripts/set-base-url.mjs https://your-host/path -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:type="ContentApp">
+  <Id>1ce8208d-9da5-4eb3-995b-4858a4e5a11a</Id>
+  <Version>0.1.0.0</Version>
+  <ProviderName>excel-html-addin</ProviderName>
+  <DefaultLocale>ko-KR</DefaultLocale>
+  <DisplayName DefaultValue="HTML 시트"/>
+  <Description DefaultValue="시트 위에 HTML 페이지를 띄우고 셀과 실시간으로 연결합니다. 페이지는 통합 문서 안에 저장됩니다."/>
+  <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="https://localhost:3000/runtime.html"/>
+  <AppDomains>
+    <AppDomain>https://localhost:3000</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="ExcelApi" MinVersion="1.9"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://localhost:3000/runtime.html"/>
+    <RequestedWidth>720</RequestedWidth>
+    <RequestedHeight>480</RequestedHeight>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <AllowSnapshot>true</AllowSnapshot>
+</OfficeApp>

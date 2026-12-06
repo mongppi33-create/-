@@ -1,0 +1,4 @@
+node_modules/
+manifest.prod.xml
+*.packed.html
+tests/e2e/*.png

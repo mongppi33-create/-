@@ -1,0 +1,25 @@
+{
+  "name": "excel-html-addin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Excel content add-in that shows an HTML page on the sheet and links it to cells (prototype).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-samples.mjs",
+    "pack": "node scripts/pack.mjs",
+    "certs": "office-addin-dev-certs install",
+    "start": "npm run build && node scripts/serve.mjs",
+    "preview": "npm run build && node scripts/serve.mjs --http",
+    "sideload": "office-addin-debugging start manifest.xml desktop --app excel --no-debug --dev-server \"node scripts/serve.mjs\" --dev-server-port 3000",
+    "stop": "office-addin-debugging stop manifest.xml",
+    "validate": "office-addin-manifest validate manifest.xml",
+    "test": "node --test \"tests/unit/*.test.*\"",
+    "test:e2e": "npm run build && node --test \"tests/e2e/*.test.*\""
+  },
+  "devDependencies": {
+    "office-addin-debugging": "^7.0.1",
+    "office-addin-dev-certs": "^3.0.1",
+    "office-addin-manifest": "^3.0.1"
+  }
+}

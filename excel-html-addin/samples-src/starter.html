@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시작용 빈 페이지</title>
+<meta name="xlhtml-description" content="A1 셀을 보여 주고 입력값을 B1 에 씁니다. 내 페이지를 만들 때 출발점으로 씁니다.">
+<style>
+  body { font-family: "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; margin: 0; padding: 20px; background: #F4F6FA; color: #0F1B2D; }
+  .card { background: #fff; border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(15,27,45,.08); max-width: 420px; }
+  .big { font-size: 34px; font-weight: 700; margin: 6px 0 14px; }
+  input, button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid #DCE2EC; }
+  button { background: #2F6BFF; border-color: #2F6BFF; color: #fff; cursor: pointer; }
+  small { color: #5B6B82; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <small>Sheet1!A1 의 값</small>
+    <div class="big" id="a1">…</div>
+    <form id="f"><input id="v" placeholder="B1 에 쓸 값" aria-label="B1 에 쓸 값"> <button>B1 에 쓰기</button></form>
+    <p><small id="info"></small></p>
+  </div>
+<script>
+  // xl.watch: 지금 값으로 한 번, 그 뒤 셀이 바뀔 때마다 다시 불린다.
+  xl.watch("Sheet1!A1", function (values) {
+    document.getElementById("a1").textContent = values[0][0] === "" ? "(비어 있음)" : values[0][0];
+  });
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var raw = document.getElementById("v").value;
+    xl.write("Sheet1!B1", [[raw !== "" && isFinite(Number(raw)) ? Number(raw) : raw]]);
+  });
+  xl.ready.then(function (info) {
+    document.getElementById("info").textContent = "실행 환경: " + info.host + " · " + info.platform;
+  });
+</script>
+</body>
+</html>

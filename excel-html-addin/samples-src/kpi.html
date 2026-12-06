@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>월별 실적 대시보드</title>
+<meta name="xlhtml-description" content="Sheet1!A1:C7 (월·실적·목표)을 읽어 지표와 차트를 그립니다. 셀을 고치면 바로 바뀌고, 목표 조정은 셀에 다시 씁니다.">
+<link rel="stylesheet" href="../vendor/ppt-html/theme-cobalt.css">
+<link rel="stylesheet" href="../vendor/ppt-html/kit.css">
+<style>
+  html, body { margin: 0; min-height: 100%; background: var(--ph-bg); }
+  body { padding: 16px 18px 20px; word-break: keep-all; }
+  .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top h1 { margin: 4px 0 0; font-size: 22px; }
+  .src { font-size: 12px; color: var(--ph-ink3); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+  .kpis .ph-card { padding: 14px 16px; }
+  .kpis .ph-kpi-value { font-size: 30px; }
+  .kpis .ph-kpi-value small { font-size: 15px; }
+  .up { color: var(--ph-good); } .down { color: var(--ph-bad); }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 12px; margin-top: 12px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  .ph-card h3 { margin: 0 0 8px; font-size: 15px; }
+  #chart { width: 100%; height: 240px; display: block; }
+  #chart .bar { fill: var(--ph-c1); cursor: pointer; transition: opacity .15s; }
+  #chart .bar.miss { fill: var(--ph-c6); }
+  #chart .bar:hover { opacity: .8; }
+  #chart .target { fill: none; stroke: var(--ph-c3); stroke-width: 2.5; stroke-dasharray: 5 4; }
+  #chart text { font-size: 11px; fill: var(--ph-ink3); }
+  .legend { font-size: 12px; color: var(--ph-ink2); margin-top: 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin: 0 4px 0 10px; }
+  form label { display: block; font-size: 13px; color: var(--ph-ink2); margin-bottom: 6px; }
+  form .row { display: flex; gap: 8px; align-items: center; }
+  form input[type=range] { flex: 1 1 auto; accent-color: var(--ph-accent); }
+  form output { font-weight: 600; min-width: 48px; text-align: right; }
+  .ph-btn { height: 34px; line-height: 33px; font-size: 13px; padding: 0 16px; border: 0; cursor: pointer; margin-top: 10px; }
+  .note { font-size: 12px; color: var(--ph-ink3); margin-top: 10px; line-height: 1.6; }
+  .empty { text-align: center; padding: 40px 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="ph-label"><i></i>월별 실적</div>
+      <h1 class="ph-h2">상반기 실적과 <em>목표 달성</em></h1>
+    </div>
+    <div class="src">데이터: <span id="range"></span> · 셀을 고치면 바로 반영</div>
+  </div>
+
+  <section id="empty" class="ph-card empty" hidden>
+    <h3 class="ph-h3">시트에 데이터가 없습니다</h3>
+    <p class="note">A1:C7 에 월·실적·목표 표를 넣으면 대시보드가 그려집니다.</p>
+    <button id="seed" class="ph-btn" type="button">예시 데이터 넣기</button>
+  </section>
+
+  <div id="board" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="ph-card">
+        <h3>월별 실적 · 막대를 누르면 그 셀로 이동</h3>
+        <svg id="chart" role="img" aria-label="월별 실적 막대 차트"></svg>
+        <div class="legend"><i style="background:var(--ph-c1)"></i>목표 달성<i style="background:var(--ph-c6)"></i>미달<i style="background:var(--ph-c3)"></i>목표</div>
+      </div>
+      <form class="ph-card" id="adjust">
+        <h3>목표 일괄 조정</h3>
+        <label for="pct">모든 달의 목표를 같은 비율로 바꿉니다</label>
+        <div class="row"><input id="pct" type="range" min="-20" max="20" step="1" value="0"><output id="pct-out" for="pct">0%</output></div>
+        <button class="ph-btn" type="submit">시트에 쓰기</button>
+        <p class="note" id="status">C2:C7 의 목표 값이 바뀝니다. 추가 기능이 쓴 값은 Excel 의 실행 취소(Ctrl+Z)로 되돌려지지 않을 수 있습니다.</p>
+      </form>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  var RANGE = "Sheet1!A1:C7";
+  var TARGETS = "Sheet1!C2:C7";
+  var SEED = [["월", "실적", "목표"], ["1월", 820, 900], ["2월", 910, 950], ["3월", 1040, 1000], ["4월", 980, 1050], ["5월", 1180, 1100], ["6월", 1265, 1150]];
+  var rows = [];
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return Math.round(n).toLocaleString("ko-KR"); };
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+
+  function toRows(values) {
+    return values.slice(1).filter(function (r) { return r[0] !== "" && typeof r[1] === "number"; })
+      .map(function (r) { return { month: esc(r[0]), actual: r[1], target: typeof r[2] === "number" ? r[2] : 0 }; });
+  }
+
+  function kpi(label, value, unit, delta, good) {
+    return '<div class="ph-card ph-kpi"><div class="ph-kpi-label">' + label + '</div>' +
+      '<div class="ph-kpi-value"><span>' + value + '</span><small>' + unit + '</small></div>' +
+      '<div class="ph-kpi-delta ' + (good ? "up" : "down") + '">' + delta + '</div></div>';
+  }
+
+  function drawKpis() {
+    var sum = 0, goal = 0, best = rows[0];
+    rows.forEach(function (r) { sum += r.actual; goal += r.target; if (r.actual > best.actual) best = r; });
+    var last = rows[rows.length - 1], prev = rows[rows.length - 2] || last;
+    var rate = goal ? sum / goal * 100 : 0;
+    var mom = prev.actual ? (last.actual - prev.actual) / prev.actual * 100 : 0;
+    var hit = rows.filter(function (r) { return r.actual >= r.target; }).length;
+    $("kpis").innerHTML =
+      kpi("누적 실적", fmt(sum), "", "목표 " + fmt(goal), sum >= goal) +
+      kpi("목표 달성률", rate.toFixed(1), "%", rate >= 100 ? "목표 초과" : "목표 미달", rate >= 100) +
+      kpi("최고 월", best.month, "", fmt(best.actual), true) +
+      kpi("전월 대비", (mom >= 0 ? "+" : "") + mom.toFixed(1), "%", hit + "/" + rows.length + "개월 달성", mom >= 0);
+  }
+
+  function drawChart() {
+    var svg = $("chart"), W = svg.clientWidth || 600, H = 240, pad = { l: 40, r: 10, t: 10, b: 24 };
+    var max = 0;
+    rows.forEach(function (r) { max = Math.max(max, r.actual, r.target); });
+    max = max * 1.1 || 1;
+    var bw = (W - pad.l - pad.r) / rows.length;
+    var y = function (v) { return pad.t + (H - pad.t - pad.b) * (1 - v / max); };
+    var out = "", line = [];
+    for (var g = 0; g <= 4; g++) {
+      var v = max / 4 * g;
+      out += '<text x="' + (pad.l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>';
+    }
+    rows.forEach(function (r, i) {
+      var x = pad.l + bw * i + bw * 0.18, w = bw * 0.64;
+      out += '<rect class="bar' + (r.actual < r.target ? " miss" : "") + '" data-row="' + (i + 2) + '" x="' + x + '" y="' + y(r.actual) +
+        '" width="' + w + '" height="' + (H - pad.b - y(r.actual)) + '" rx="4"><title>' + r.month + " " + fmt(r.actual) + '</title></rect>';
+      out += '<text x="' + (x + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + r.month + '</text>';
+      line.push((x + w / 2) + "," + y(r.target));
+    });
+    out += '<polyline class="target" points="' + line.join(" ") + '"/>';
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = out;
+  }
+
+  function render(values) {
+    rows = toRows(values);
+    $("empty").hidden = rows.length > 0;
+    $("board").hidden = rows.length === 0;
+    if (!rows.length) return;
+    drawKpis();
+    drawChart();
+  }
+
+  $("range").textContent = RANGE;
+  $("chart").addEventListener("click", function (e) {
+    var row = e.target.getAttribute("data-row");
+    if (row) xl.select("Sheet1!B" + row);
+  });
+  $("pct").addEventListener("input", function () { $("pct-out").textContent = ($("pct").value > 0 ? "+" : "") + $("pct").value + "%"; });
+  $("adjust").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var k = 1 + Number($("pct").value) / 100;
+    var next = SEED.slice(1).map(function (_, i) { var r = rows[i]; return [r ? Math.round(r.target * k) : null]; });
+    xl.write(TARGETS, next).then(function () {
+      $("status").textContent = "목표를 " + $("pct-out").textContent + " 조정해 C2:C7 에 썼습니다.";
+      $("pct").value = 0; $("pct-out").textContent = "0%";
+    }, function (err) { $("status").textContent = "쓰지 못했습니다: " + err.message; });
+  });
+  $("seed").addEventListener("click", function () { xl.write(RANGE, SEED); });
+  window.addEventListener("resize", function () { if (rows.length) drawChart(); });
+
+  xl.watch(RANGE, render);
+  window.addEventListener("xlerror", function (e) { $("empty").hidden = false; $("board").hidden = true; });
+})();
+</script>
+</body>
+</html>

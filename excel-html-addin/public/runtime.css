@@ -1,0 +1,51 @@
+:root {
+  --bg: #F4F6FA; --surface: #FFFFFF; --ink: #0F1B2D; --ink2: #5B6B82; --line: #DCE2EC;
+  --accent: #2F6BFF; --accent-soft: #E3ECFF; --bad: #D64545; --warn: #B7791F;
+  font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+#app { position: relative; height: 100%; display: flex; flex-direction: column; }
+#stage { flex: 1 1 auto; min-height: 0; position: relative; }
+#page { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+
+#setup { flex: 1 1 auto; overflow: auto; padding: 20px 24px; max-width: 760px; }
+#setup h1 { font-size: 18px; margin: 0 0 6px; }
+#setup h2 { font-size: 13px; color: var(--ink2); margin: 18px 0 8px; font-weight: 600; }
+.hint { font-size: 13px; color: var(--ink2); margin: 0; line-height: 1.6; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.sample { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; font: inherit; color: inherit; }
+.sample:hover, .sample:focus-visible { border-color: var(--accent); outline: none; }
+.sample b { display: block; font-size: 14px; }
+.sample span { display: block; font-size: 12px; color: var(--ink2); margin-top: 4px; line-height: 1.5; }
+.file { display: inline-block; font-size: 13px; padding: 7px 12px; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.file input { display: none; }
+textarea { display: block; width: 100%; height: 160px; margin-top: 10px; font: 12px/1.5 Consolas, Menlo, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: vertical; }
+.actions { margin-top: 10px; display: flex; gap: 8px; }
+button { font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#tools { position: absolute; top: 6px; right: 6px; z-index: 10; opacity: 0; transition: opacity .15s; }
+#app:hover #tools, #tools:focus-within, #app.no-page #tools { opacity: 1; }
+#app.no-page #tools { display: none; }
+#menu-btn { width: 30px; height: 26px; padding: 0; line-height: 1; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(15,27,45,.12); }
+#menu { position: absolute; right: 0; top: 30px; min-width: 150px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(15,27,45,.14); padding: 4px; }
+#menu button { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; }
+#menu button:hover, #menu button:focus-visible { background: var(--accent-soft); outline: none; }
+
+#notice { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 11; font-size: 12px; padding: 8px 12px; border-radius: 8px; background: var(--ink); color: #fff; box-shadow: 0 6px 20px rgba(15,27,45,.2); }
+#notice.bad { background: var(--bad); }
+#notice.warn { background: var(--warn); }
+
+#mocksheet { flex: 0 0 38%; min-height: 160px; border-top: 2px solid var(--line); background: var(--surface); display: flex; flex-direction: column; }
+.mockbar { font-size: 12px; color: var(--ink2); padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.mockbar b { color: var(--ink); margin-right: 8px; }
+.mockgrid { overflow: auto; flex: 1 1 auto; }
+#grid { border-collapse: collapse; font-size: 12px; }
+#grid th { background: var(--bg); color: var(--ink2); font-weight: 600; border: 1px solid var(--line); padding: 2px 6px; min-width: 28px; }
+#grid td { border: 1px solid var(--line); padding: 0; }
+#grid td input { width: 96px; border: 0; padding: 3px 6px; font: inherit; background: transparent; }
+#grid td input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+#grid td.sel input { background: var(--accent-soft); }
